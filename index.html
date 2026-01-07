@@ -7,11 +7,8 @@
   <style>
     :root{
       --bg:#0b0f1a;
-      --card:#10182b;
       --txt:#eaf0ff;
       --muted:#9fb0d0;
-      --accent:#7c5cff;
-      --danger:#ff3b6b;
       --gold:#ffd24d;
     }
     *{box-sizing:border-box}
@@ -41,21 +38,9 @@
       gap:12px;
       backdrop-filter: blur(6px);
     }
-    .title{
-      display:flex;
-      flex-direction:column;
-      gap:2px;
-    }
-    .title h1{
-      margin:0;
-      font-size:18px;
-      letter-spacing:0.2px;
-    }
-    .title p{
-      margin:0;
-      font-size:13px;
-      color:var(--muted);
-    }
+    .title{display:flex;flex-direction:column;gap:2px}
+    .title h1{margin:0;font-size:18px;letter-spacing:0.2px}
+    .title p{margin:0;font-size:13px;color:var(--muted)}
     .chip{
       font-size:12px;
       color:#111;
@@ -73,13 +58,14 @@
       border:1px solid rgba(255,255,255,0.10);
       border-radius:18px;
       padding:18px;
+      padding-top: 130px; /* reserva espacio para el cartel fijo (sin empujar nada al cambiar) */
       display:grid;
       place-items:center;
       gap:12px;
       overflow:hidden;
     }
 
-    /* Confetti canvas overlays the whole stage */
+    /* Confetti overlay */
     #confetti{
       position:absolute;
       inset:0;
@@ -87,6 +73,57 @@
       height:100%;
       pointer-events:none;
       z-index:6;
+    }
+
+    /* HOVER LABEL (fix: ABSOLUTO + ALTURA FIJA => cero layout shift) */
+    .hoverPrize{
+      position:absolute;
+      top:16px;
+      left:50%;
+      transform:translateX(-50%);
+      width:min(720px, 92vw);
+      min-height: 92px;             /* clave: estabilidad */
+      padding:12px 14px;
+      border-radius:16px;
+      border:1px solid rgba(255,255,255,0.12);
+      background: rgba(0,0,0,0.18);
+      text-shadow: 0 10px 30px rgba(0,0,0,0.55);
+      line-height:1.05;
+      user-select:none;
+      z-index:7;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      align-items:center;
+      text-align:center;
+      will-change: transform;
+    }
+    .hoverPrize .small{
+      display:block;
+      font-size:12px;
+      color:var(--muted);
+      font-weight:800;
+      letter-spacing:0.2px;
+      margin-bottom:6px;
+    }
+    .hoverPrize .big{
+      display:block;
+      font-weight:1000;
+      letter-spacing:0.6px;
+      font-size: clamp(22px, 4.4vw, 44px);
+    }
+    .hoverPrize.gold{
+      border-color: rgba(255,210,77,0.48);
+      box-shadow:
+        0 0 0 1px rgba(255,210,77,0.14) inset,
+        0 22px 80px rgba(255,210,77,0.20);
+    }
+    .hoverPrize.gold .big{
+      font-size: clamp(38px, 7.8vw, 82px);
+      color: #ffeaa6;
+      text-shadow:
+        0 0 22px rgba(255,210,77,0.55),
+        0 16px 40px rgba(0,0,0,0.60);
     }
 
     .wheelBox{
@@ -98,7 +135,6 @@
       z-index:2;
     }
 
-    /* Pointer */
     .pointer{
       position:absolute;
       top:-6px;
@@ -126,58 +162,10 @@
       height:100%;
       border-radius:50%;
       display:block;
-      z-index:1;
       cursor: crosshair;
     }
 
-    .hoverPrize{
-      width:min(720px, 92vw);
-      text-align:center;
-      font-weight:1000;
-      letter-spacing:0.6px;
-      padding:12px 14px;
-      border-radius:16px;
-      border:1px solid rgba(255,255,255,0.12);
-      background: rgba(0,0,0,0.18);
-      text-shadow: 0 10px 30px rgba(0,0,0,0.55);
-      line-height:1.05;
-      user-select:none;
-      z-index:3;
-    }
-    .hoverPrize .small{
-      display:block;
-      font-size:12px;
-      color:var(--muted);
-      font-weight:800;
-      letter-spacing:0.2px;
-      margin-bottom:6px;
-    }
-    .hoverPrize .big{
-      display:block;
-      font-size: clamp(22px, 4.4vw, 44px);
-    }
-    .hoverPrize.gold{
-      border-color: rgba(255,210,77,0.35);
-      box-shadow:
-        0 0 0 1px rgba(255,210,77,0.12) inset,
-        0 18px 60px rgba(255,210,77,0.18);
-    }
-    .hoverPrize.gold .big{
-      font-size: clamp(34px, 7.4vw, 72px);
-      color: #ffeaa6;
-      text-shadow:
-        0 0 18px rgba(255,210,77,0.45),
-        0 16px 40px rgba(0,0,0,0.60);
-    }
-
-    .controls{
-      display:flex;
-      gap:10px;
-      flex-wrap:wrap;
-      justify-content:center;
-      align-items:center;
-      z-index:3;
-    }
+    .controls{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center;z-index:3}
     button{
       appearance:none;
       border:0;
@@ -193,11 +181,7 @@
     }
     button:hover{ filter:brightness(1.05) }
     button:active{ transform: translateY(1px) scale(0.99) }
-    button:disabled{
-      opacity:0.55;
-      cursor:not-allowed;
-      filter:saturate(0.6);
-    }
+    button:disabled{ opacity:0.55; cursor:not-allowed; filter:saturate(0.6) }
 
     .note{
       font-size:13px;
@@ -250,7 +234,7 @@
     <div class="top">
       <div class="title">
         <h1>Ruleta de la Suerte™</h1>
-        <p>Pasá el mouse por los premios. El dorado “?” es re improbable. <span class="wink">(claro…)</span></p>
+        <p>Hover para ver el premio en grande. El dorado “?” brilla… porque te está descansando.</p>
       </div>
       <div class="chip">PREMIO DORADO: “?”</div>
     </div>
@@ -273,15 +257,15 @@
       </div>
 
       <div class="note">
-        Todo parece normal… hasta que no. (Sí, el dorado brilla. Te está llamando.)
+        Spoiler: el dorado es “improbable”, pero la ruleta es muy eficiente… para arruinarte el día.
       </div>
 
       <div id="result" class="result">ANDA A CARGAR LAS HORAS!! :) WOOO</div>
     </div>
 
     <div class="footer">
-      <span>Tip: si “siempre” cae en el dorado…</span>
-      <span class="wink">es porque la ruleta labura en RRHH.</span>
+      <span>Tip: si “siempre” cae en dorado…</span>
+      <span class="wink">es porque la ruleta también factura.</span>
     </div>
   </div>
 
@@ -299,7 +283,7 @@
       const hoverEl = document.getElementById('hoverPrize');
 
       // Segmentos: 4 visibles + 1 dorado minúsculo con "?"
-      const GOLD_DEG = 6; // súper chiquito e "improbable"
+      const GOLD_DEG = 6;
       const visibleDeg = (360 - GOLD_DEG) / 4;
 
       const segments = [
@@ -310,48 +294,139 @@
         { label: "?", color: "#ffd24d", deg: GOLD_DEG, kind: "gold" },
       ];
 
+      // Precompute ángulo del dorado (en el sistema de la rueda, sin rotación)
+      let goldStartDeg = 0, goldSweepDeg = 0;
+      {
+        let acc = 0;
+        for (const s of segments) {
+          if (s.kind === "gold") { goldStartDeg = acc; goldSweepDeg = s.deg; break; }
+          acc += s.deg;
+        }
+      }
+
       // Estado
-      let currentAngle = 0; // rad
+      let currentAngle = 0;
       let spinning = false;
 
-      // Geometría para hit-test (se setea en resize)
+      // Geometría hit-test
       let wheelRadius = 0;
       let wheelCenter = { x: 0, y: 0 };
       let wheelInner = 0;
-
-      // Hover state
       let hoveredIndex = -1;
 
-      // Helpers
       const TAU = Math.PI * 2;
       const deg2rad = d => d * Math.PI / 180;
-      const normalize = (a) => {
-        a = a % TAU;
-        return a < 0 ? a + TAU : a;
-      };
+      const normalize = a => ((a % TAU) + TAU) % TAU;
       const clamp = (v,min,max)=>Math.max(min,Math.min(max,v));
-
-      function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+      const easeOutCubic = t => 1 - Math.pow(1 - t, 3);
 
       function resizeAll() {
-        // Wheel size (CSS) comes from .wheelBox; we sync pixel buffers for crispness.
         const rect = canvas.getBoundingClientRect();
         const dpr = Math.max(1, Math.min(2.5, window.devicePixelRatio || 1));
 
         canvas.width = Math.floor(rect.width * dpr);
         canvas.height = Math.floor(rect.height * dpr);
 
-        // Confetti covers the stage
         const srect = stage.getBoundingClientRect();
         confettiCanvas.width = Math.floor(srect.width * dpr);
         confettiCanvas.height = Math.floor(srect.height * dpr);
 
-        // Store hit-test geometry in wheel-canvas coordinates
         wheelCenter = { x: canvas.width / 2, y: canvas.height / 2 };
         wheelRadius = Math.min(canvas.width, canvas.height) * 0.44;
         wheelInner = wheelRadius * 0.22;
 
         drawWheel(currentAngle, performance.now());
+      }
+
+      function wrapText(text, x, y, maxWidth, lineHeight) {
+        const words = text.split(" ");
+        let line = "";
+        const lines = [];
+        for (let i=0; i<words.length; i++){
+          const test = line ? (line + " " + words[i]) : words[i];
+          if (ctx.measureText(test).width > maxWidth && line) {
+            lines.push(line);
+            line = words[i];
+          } else line = test;
+        }
+        lines.push(line);
+        const totalH = (lines.length - 1) * lineHeight;
+        for (let i=0; i<lines.length; i++){
+          ctx.fillText(lines[i], x, y - totalH/2 + i*lineHeight);
+        }
+      }
+
+      function drawStar(cx, cy, spikes, outerR, innerR, rot){
+        let a = rot;
+        const step = Math.PI / spikes;
+        ctx.beginPath();
+        for (let i=0; i<spikes*2; i++){
+          const r = (i % 2 === 0) ? outerR : innerR;
+          const x = cx + Math.cos(a) * r;
+          const y = cy + Math.sin(a) * r;
+          if (i === 0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+          a += step;
+        }
+        ctx.closePath();
+      }
+
+      function drawGoldAura(timeMs){
+        // Se dibuja dentro del contexto ya rotado de la rueda
+        const pulse = 0.5 + 0.5 * Math.sin(timeMs * 0.006);
+        const glow = 0.55 + pulse * 0.45;
+
+        const goldCenterRad = deg2rad(goldStartDeg + goldSweepDeg/2);
+
+        ctx.save();
+        ctx.rotate(goldCenterRad);
+
+        // Rayos (pequeños)
+        const r1 = wheelRadius * 1.02;
+        const r2 = wheelRadius * 1.22;
+        const rays = 10;
+        for (let i=0; i<rays; i++){
+          const off = (i - (rays-1)/2) * deg2rad(1.1);
+          const a = off;
+          const x1 = Math.cos(a) * r1;
+          const y1 = Math.sin(a) * r1;
+          const x2 = Math.cos(a) * r2;
+          const y2 = Math.sin(a) * r2;
+
+          ctx.beginPath();
+          ctx.moveTo(x1,y1);
+          ctx.lineTo(x2,y2);
+          ctx.strokeStyle = `rgba(255, 255, 255, ${0.18 + glow*0.22})`;
+          ctx.lineWidth = wheelRadius * 0.012;
+          ctx.shadowColor = `rgba(255, 210, 77, ${0.35 + glow*0.35})`;
+          ctx.shadowBlur = wheelRadius * (0.35 + glow*0.55);
+          ctx.stroke();
+        }
+
+        // Estrellitas
+        ctx.save();
+        ctx.globalAlpha = 0.25 + glow*0.35;
+        ctx.fillStyle = "rgba(255,255,255,0.85)";
+        ctx.shadowColor = `rgba(255,210,77, ${0.55 + glow*0.25})`;
+        ctx.shadowBlur = wheelRadius * (0.45 + glow*0.45);
+
+        const sx = wheelRadius * 1.16, sy = 0;
+        drawStar(sx, sy, 5, wheelRadius*0.06, wheelRadius*0.028, timeMs*0.003);
+        ctx.fill();
+        ctx.restore();
+
+        // Halo arco (mini corona)
+        ctx.save();
+        ctx.globalAlpha = 0.18 + glow*0.25;
+        ctx.beginPath();
+        ctx.arc(0,0, wheelRadius*1.08, -deg2rad(3.0), deg2rad(3.0));
+        ctx.strokeStyle = "rgba(255,255,255,0.9)";
+        ctx.lineWidth = wheelRadius*0.05;
+        ctx.shadowColor = `rgba(255,210,77, ${0.55 + glow*0.25})`;
+        ctx.shadowBlur = wheelRadius*(0.60 + glow*0.60);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.restore();
       }
 
       function drawWheel(angleRad, timeMs) {
@@ -361,7 +436,7 @@
 
         ctx.clearRect(0, 0, w, h);
 
-        // Sombra de base
+        // Sombra base
         ctx.save();
         ctx.beginPath();
         ctx.arc(cx, cy + radius*0.03, radius*1.03, 0, TAU);
@@ -379,44 +454,44 @@
         ctx.stroke();
         ctx.restore();
 
-        // Pulso dorado (para que “grite”)
-        const pulse = 0.5 + 0.5 * Math.sin(timeMs * 0.005);
-        const goldGlow = 0.35 + pulse * 0.45;
+        // Pulso dorado (más fuerte)
+        const pulse = 0.5 + 0.5 * Math.sin(timeMs * 0.006);
+        const goldGlow = 0.55 + pulse * 0.45;
 
-        // Dibujar segmentos (rotamos la rueda completa)
+        // Rueda
         ctx.save();
         ctx.translate(cx, cy);
         ctx.rotate(angleRad);
 
-        let start = 0; // rad
+        let startDeg = 0;
         for (let i = 0; i < segments.length; i++) {
           const seg = segments[i];
           const sweep = deg2rad(seg.deg);
+          const start = deg2rad(startDeg);
+
           const isGold = seg.kind === "gold";
           const isHovered = (i === hoveredIndex) && !spinning;
 
-          // Segmento base
           ctx.beginPath();
           ctx.moveTo(0,0);
           ctx.arc(0,0, radius, start, start + sweep);
           ctx.closePath();
 
           if (isGold) {
-            // Brillo dorado MUY notorio
-            const grad = ctx.createRadialGradient(0,0, radius*0.05, 0,0, radius);
+            // Dorado brutal
+            const grad = ctx.createRadialGradient(0,0, radius*0.03, 0,0, radius);
             grad.addColorStop(0, "rgba(255,255,255,0.98)");
-            grad.addColorStop(0.18, "rgba(255,245,210,0.98)");
+            grad.addColorStop(0.16, "rgba(255,250,220,0.98)");
             grad.addColorStop(0.42, "rgba(255,210,77,0.98)");
-            grad.addColorStop(1, "rgba(255,140,20,0.98)");
+            grad.addColorStop(1, "rgba(255,120,10,0.98)");
             ctx.fillStyle = grad;
-            ctx.shadowColor = `rgba(255, 210, 77, ${goldGlow})`;
-            ctx.shadowBlur = radius * (0.55 + pulse * 0.45);
+            ctx.shadowColor = `rgba(255, 210, 77, ${0.55 + goldGlow*0.45})`;
+            ctx.shadowBlur = radius * (0.90 + goldGlow * 0.85);
           } else {
             ctx.fillStyle = seg.color;
             ctx.shadowColor = "rgba(0,0,0,0)";
             ctx.shadowBlur = 0;
           }
-
           ctx.fill();
 
           // Separador
@@ -424,16 +499,16 @@
           ctx.lineWidth = Math.max(2, radius*0.015);
           ctx.stroke();
 
-          // Extra resaltado dorado (borde brillante)
+          // Borde brillante extra para el dorado
           if (isGold) {
             ctx.save();
             ctx.globalAlpha = 0.55 + pulse * 0.35;
             ctx.beginPath();
             ctx.arc(0,0, radius*0.995, start, start + sweep);
-            ctx.strokeStyle = "rgba(255,255,255,0.75)";
-            ctx.lineWidth = radius*0.05;
-            ctx.shadowColor = `rgba(255,210,77, ${0.65 + pulse*0.25})`;
-            ctx.shadowBlur = radius*0.40;
+            ctx.strokeStyle = "rgba(255,255,255,0.85)";
+            ctx.lineWidth = radius*0.06;
+            ctx.shadowColor = `rgba(255,210,77, ${0.70 + pulse*0.25})`;
+            ctx.shadowBlur = radius*0.65;
             ctx.stroke();
             ctx.restore();
           }
@@ -441,15 +516,15 @@
           // Hover outline
           if (isHovered) {
             ctx.save();
-            ctx.globalAlpha = 0.9;
+            ctx.globalAlpha = 0.95;
             ctx.beginPath();
             ctx.moveTo(0,0);
             ctx.arc(0,0, radius, start, start + sweep);
             ctx.closePath();
-            ctx.strokeStyle = isGold ? "rgba(255,255,255,0.95)" : "rgba(255,255,255,0.70)";
-            ctx.lineWidth = radius*0.03;
-            ctx.shadowColor = isGold ? "rgba(255,210,77,0.8)" : "rgba(255,255,255,0.25)";
-            ctx.shadowBlur = radius*0.25;
+            ctx.strokeStyle = isGold ? "rgba(255,255,255,0.98)" : "rgba(255,255,255,0.75)";
+            ctx.lineWidth = radius*0.032;
+            ctx.shadowColor = isGold ? "rgba(255,210,77,0.95)" : "rgba(255,255,255,0.25)";
+            ctx.shadowBlur = radius*0.35;
             ctx.stroke();
             ctx.restore();
           }
@@ -467,16 +542,19 @@
           ctx.textBaseline = "middle";
 
           if (isGold) {
-            ctx.globalAlpha = 0.92;
-            ctx.fillText(seg.label, 0, 0);
+            // '?' grande en el segmento (pero sin romperlo)
+            ctx.globalAlpha = 0.95;
+            ctx.fillText("?", 0, 0);
           } else {
             wrapText(seg.label, 0, 0, radius*0.70, Math.floor(radius*0.085));
           }
-
           ctx.restore();
 
-          start += sweep;
+          startDeg += seg.deg;
         }
+
+        // AURA extra del dorado (rayos/centellitas)
+        drawGoldAura(timeMs);
 
         // Centro
         ctx.save();
@@ -510,40 +588,6 @@
         ctx.restore();
       }
 
-      function wrapText(text, x, y, maxWidth, lineHeight) {
-        const words = text.split(" ");
-        let line = "";
-        const lines = [];
-        for (let i=0; i<words.length; i++){
-          const test = line ? (line + " " + words[i]) : words[i];
-          if (ctx.measureText(test).width > maxWidth && line) {
-            lines.push(line);
-            line = words[i];
-          } else {
-            line = test;
-          }
-        }
-        lines.push(line);
-
-        const totalH = (lines.length - 1) * lineHeight;
-        for (let i=0; i<lines.length; i++){
-          ctx.fillText(lines[i], x, y - totalH/2 + i*lineHeight);
-        }
-      }
-
-      function getGoldCenterAngleRad() {
-        let accDeg = 0;
-        for (const seg of segments) {
-          const sweep = deg2rad(seg.deg);
-          if (seg.kind === "gold") {
-            const start = deg2rad(accDeg);
-            return start + sweep/2;
-          }
-          accDeg += seg.deg;
-        }
-        return 0;
-      }
-
       function segmentIndexFromPointer(clientX, clientY) {
         const rect = canvas.getBoundingClientRect();
         const dpr = canvas.width / rect.width;
@@ -555,16 +599,11 @@
         const dy = y - wheelCenter.y;
         const dist = Math.hypot(dx, dy);
 
-        // Solo si estás dentro de la rueda (y fuera del centro)
         if (dist < wheelInner || dist > wheelRadius * 1.02) return -1;
 
-        // Ángulo de la posición (0 en +X, positivo en sentido horario por el eje Y hacia abajo)
         const theta = normalize(Math.atan2(dy, dx));
-
-        // Convertimos a "ángulo en la rueda" descontando la rotación actual
         const wheelTheta = normalize(theta - currentAngle);
 
-        // Encontrar segmento por acumulado
         let acc = 0;
         for (let i=0; i<segments.length; i++){
           const a0 = deg2rad(acc);
@@ -594,6 +633,10 @@
         }
       }
 
+      function getGoldCenterAngleRad() {
+        return deg2rad(goldStartDeg + goldSweepDeg/2);
+      }
+
       function spinAlwaysToGold() {
         if (spinning) return;
         spinning = true;
@@ -601,25 +644,21 @@
         resultEl.classList.remove("show");
         spinBtn.disabled = true;
 
-        // Durante el giro, no “congeles” el hover, pero que no moleste
         hoverEl.classList.remove("gold");
         hoverEl.innerHTML = `<span class="small">GIRANDO</span><span class="big">A ver qué te toca…</span>`;
 
         const startAngle = currentAngle;
         const goldCenter = getGoldCenterAngleRad();
 
-        // El puntero está arriba (norte). En canvas, norte es -PI/2.
+        // puntero arriba = -PI/2
         const desired = normalize((-Math.PI/2) - goldCenter);
+        const delta = normalize(desired - normalize(startAngle));
 
-        const startNorm = normalize(startAngle);
-        const delta = normalize(desired - startNorm);
-
-        const extraTurns = 8 + Math.floor(Math.random() * 4); // 8 a 11 vueltas
+        const extraTurns = 8 + Math.floor(Math.random() * 4);
         const endAngle = startAngle + extraTurns * TAU + delta;
 
-        const duration = 4200 + Math.random() * 900; // ms
+        const duration = 4200 + Math.random() * 900;
         const t0 = performance.now();
-
         const wobble = 0.06;
 
         function tick(now){
@@ -632,16 +671,13 @@
           currentAngle = base + drama;
           drawWheel(currentAngle, now);
 
-          if (t < 1) {
-            requestAnimationFrame(tick);
-          } else {
-            // Clavamos exacto en dorado
-            currentAngle = endAngle;
+          if (t < 1) requestAnimationFrame(tick);
+          else {
+            currentAngle = endAngle; // clavar dorado
             drawWheel(currentAngle, now);
 
-            // Resultado troll
             resultEl.classList.add("show");
-            setHover(segments.findIndex(s=>s.kind==="gold")); // hover en dorado
+            setHover(segments.findIndex(s=>s.kind==="gold"));
             launchConfetti();
 
             spinning = false;
@@ -651,9 +687,7 @@
         requestAnimationFrame(tick);
       }
 
-      // =======================
-      // Confetti (papelitos)
-      // =======================
+      // Confetti
       let confetti = [];
       let confettiRunning = false;
       let confettiEndAt = 0;
@@ -663,28 +697,28 @@
         const W = confettiCanvas.width;
         const H = confettiCanvas.height;
 
-        const count = 180;
+        const count = 200;
         const colors = ["#ffd24d","#4fe6ff","#7c5cff","#ff3b6b","#40ff9a","#ffffff"];
 
         confetti = [];
         for (let i=0; i<count; i++){
           confetti.push({
             x: W * (0.15 + Math.random()*0.70),
-            y: H * (0.05 + Math.random()*0.08),
-            vx: (Math.random()*2-1) * 2.2 * dpr,
-            vy: (Math.random()*-2 - 1) * 3.6 * dpr,
-            g: (2.8 + Math.random()*2.2) * dpr,
+            y: H * (0.02 + Math.random()*0.08),
+            vx: (Math.random()*2-1) * 2.4 * dpr,
+            vy: (Math.random()*-2 - 1) * 3.9 * dpr,
+            g: (3.0 + Math.random()*2.5) * dpr,
             w: (6 + Math.random()*10) * dpr,
-            h: (8 + Math.random()*18) * dpr,
+            h: (10 + Math.random()*20) * dpr,
             rot: Math.random()*Math.PI,
-            vr: (Math.random()*2-1) * 0.18,
+            vr: (Math.random()*2-1) * 0.22,
             color: colors[Math.floor(Math.random()*colors.length)],
             alpha: 0.9 + Math.random()*0.1
           });
         }
 
         confettiRunning = true;
-        confettiEndAt = performance.now() + 2600;
+        confettiEndAt = performance.now() + 2800;
         requestAnimationFrame(confettiTick);
       }
 
@@ -696,7 +730,7 @@
 
         cctx.clearRect(0,0,W,H);
 
-        const wind = Math.sin(now*0.0012) * 0.55;
+        const wind = Math.sin(now*0.0012) * 0.60;
 
         for (const p of confetti){
           p.vy += p.g * 0.016;
@@ -704,9 +738,8 @@
           p.y += p.vy * 0.65;
           p.rot += p.vr;
 
-          // bounce-ish on edges
-          if (p.x < -50) p.x = W + 50;
-          if (p.x > W + 50) p.x = -50;
+          if (p.x < -60) p.x = W + 60;
+          if (p.x > W + 60) p.x = -60;
 
           cctx.save();
           cctx.translate(p.x, p.y);
@@ -716,17 +749,14 @@
           cctx.fillStyle = p.color;
           cctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
 
-          // mini highlight
           cctx.globalAlpha = p.alpha * 0.35;
           cctx.fillStyle = "#ffffff";
-          cctx.fillRect(-p.w/2, -p.h/2, p.w, Math.max(2, p.h*0.2));
+          cctx.fillRect(-p.w/2, -p.h/2, p.w, Math.max(2, p.h*0.18));
           cctx.restore();
         }
 
-        // apagar suave
         if (now > confettiEndAt) {
-          // que terminen de caer un toque y se cortan
-          if (confetti.every(p => p.y > H + 40)) {
+          if (confetti.every(p => p.y > H + 50)) {
             confettiRunning = false;
             cctx.clearRect(0,0,W,H);
             return;
@@ -736,34 +766,28 @@
         requestAnimationFrame(confettiTick);
       }
 
-      // =======================
-      // Hover / pointer events
-      // =======================
+      // Hover events
       canvas.addEventListener('pointermove', (e) => {
-        if (spinning) return; // mientras gira, no jodamos
+        if (spinning) return;
         const idx = segmentIndexFromPointer(e.clientX, e.clientY);
         if (idx !== hoveredIndex) {
           setHover(idx);
           drawWheel(currentAngle, performance.now());
         }
       });
-
       canvas.addEventListener('pointerleave', () => {
         if (spinning) return;
         setHover(-1);
         drawWheel(currentAngle, performance.now());
       });
 
-      // Click / spin
       spinBtn.addEventListener('click', spinAlwaysToGold);
+      window.addEventListener('resize', resizeAll);
 
-      // Idle shimmer loop (para que el dorado pulse siempre)
       function idleTick(now){
         if (!spinning) drawWheel(currentAngle, now);
         requestAnimationFrame(idleTick);
       }
-
-      window.addEventListener('resize', resizeAll);
 
       resizeAll();
       setHover(-1);
