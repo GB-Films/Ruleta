@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Troll Game — Ruleta de la “Suerte”</title>
+  <style>
+    :root{
+      --bg:#0b0f1a;
+      --card:#10182b;
+      --txt:#eaf0ff;
+      --muted:#9fb0d0;
+      --accent:#7c5cff;
+      --danger:#ff3b6b;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      min-height:100vh;
+      display:grid;
+      place-items:center;
+      background: radial-gradient(1200px 600px at 50% 20%, #1a2550 0%, var(--bg) 55%, #070a12 100%);
+      color:var(--txt);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    }
+    .wrap{
+      width:min(900px, 92vw);
+      display:grid;
+      gap:16px;
+      padding:18px;
+    }
+    .top{
+      background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+      border:1px solid rgba(255,255,255,0.10);
+      border-radius:18px;
+      padding:14px 16px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      backdrop-filter: blur(6px);
+    }
+    .title{
+      display:flex;
+      flex-direction:column;
+      gap:2px;
+    }
+    .title h1{
+      margin:0;
+      font-size:18px;
+      letter-spacing:0.2px;
+    }
+    .title p{
+      margin:0;
+      font-size:13px;
+      color:var(--muted);
+    }
+    .chip{
+      font-size:12px;
+      color:#111;
+      background: linear-gradient(90deg, #ffd24d, #ffb84d);
+      padding:6px 10px;
+      border-radius:999px;
+      font-weight:700;
+      box-shadow: 0 8px 24px rgba(255, 200, 60, 0.25);
+      white-space:nowrap;
+    }
+
+    .stage{
+      position:relative;
+      background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+      border:1px solid rgba(255,255,255,0.10);
+      border-radius:18px;
+      padding:18px;
+      display:grid;
+      place-items:center;
+      gap:14px;
+      overflow:hidden;
+    }
+
+    /* Pointer */
+    .pointer{
+      position:absolute;
+      top:12px;
+      left:50%;
+      transform:translateX(-50%);
+      width:0;height:0;
+      border-left:14px solid transparent;
+      border-right:14px solid transparent;
+      border-top:24px solid #ff355d;
+      filter: drop-shadow(0 8px 10px rgba(0,0,0,0.55));
+      z-index:5;
+    }
+    .pointer::after{
+      content:"";
+      position:absolute;
+      left:-6px; top:-16px;
+      width:12px; height:12px;
+      background:#fff;
+      border-radius:999px;
+      box-shadow:0 6px 18px rgba(0,0,0,0.45);
+    }
+
+    canvas{
+      width:min(520px, 80vw);
+      height:min(520px, 80vw);
+      max-width:520px;
+      max-height:520px;
+      aspect-ratio:1/1;
+      border-radius:50%;
+    }
+
+    .controls{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      justify-content:center;
+      align-items:center;
+    }
+    button{
+      appearance:none;
+      border:0;
+      border-radius:14px;
+      padding:12px 16px;
+      font-weight:800;
+      cursor:pointer;
+      color:#0c0f1a;
+      background: linear-gradient(135deg, #7c5cff, #4fe6ff);
+      box-shadow: 0 10px 28px rgba(124, 92, 255, 0.25);
+      transition: transform .08s ease, filter .2s ease, opacity .2s ease;
+      letter-spacing:0.3px;
+    }
+    button:hover{ filter:brightness(1.05) }
+    button:active{ transform: translateY(1px) scale(0.99) }
+    button:disabled{
+      opacity:0.55;
+      cursor:not-allowed;
+      filter:saturate(0.6);
+    }
+
+    .note{
+      font-size:13px;
+      color:var(--muted);
+      text-align:center;
+      line-height:1.35;
+      max-width:60ch;
+    }
+
+    .result{
+      margin-top:8px;
+      text-align:center;
+      font-weight:1000;
+      font-size: clamp(22px, 4.2vw, 44px);
+      letter-spacing:0.6px;
+      padding:10px 12px;
+      border-radius:16px;
+      border:1px dashed rgba(255,255,255,0.18);
+      background: rgba(0,0,0,0.18);
+      text-shadow: 0 10px 30px rgba(0,0,0,0.55);
+      transform: translateY(0);
+      opacity:0;
+      transition: opacity .25s ease, transform .25s ease;
+    }
+    .result.show{
+      opacity:1;
+      transform: translateY(-2px);
+      animation: pop .6s ease both;
+    }
+    @keyframes pop{
+      0%{ transform: translateY(4px) scale(0.98) }
+      60%{ transform: translateY(-3px) scale(1.02) }
+      100%{ transform: translateY(-2px) scale(1.00) }
+    }
+
+    .footer{
+      display:flex;
+      justify-content:center;
+      gap:10px;
+      color:rgba(255,255,255,0.45);
+      font-size:12px;
+    }
+    .wink{ color:#ffd24d }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div class="title">
+        <h1>Ruleta de la Suerte™</h1>
+        <p>Probabilidades reales. <span class="wink">(mentira)</span></p>
+      </div>
+      <div class="chip">PREMIO DORADO: “?” (casi imposible)</div>
+    </div>
+
+    <div class="stage">
+      <div class="pointer" aria-hidden="true"></div>
+      <canvas id="wheel" width="900" height="900" aria-label="Ruleta"></canvas>
+
+      <div class="controls">
+        <button id="spinBtn">LANZAR RULETA</button>
+      </div>
+
+      <div class="note">
+        Se ven todos los premios… menos el dorado (es chiquito, improbable, y encima misterioso).<br />
+        Igual, si lo sacás, te cambiás la vida. (O no.)
+      </div>
+
+      <div id="result" class="result">ANDA A CARGAR LAS HORAS!! :) WOOO</div>
+    </div>
+
+    <div class="footer">
+      <span>Tip: si parece que “siempre” cae en el dorado…</span>
+      <span class="wink">es porque sí.</span>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const canvas = document.getElementById('wheel');
+      const ctx = canvas.getContext('2d');
+
+      const spinBtn = document.getElementById('spinBtn');
+      const resultEl = document.getElementById('result');
+
+      // Segmentos: 4 visibles + 1 dorado minúsculo con "?"
+      const GOLD_DEG = 6; // súper chiquito e "improbable"
+      const visibleDeg = (360 - GOLD_DEG) / 4;
+
+      const segments = [
+        { label: "+30% de Sueldo", color: "#4fe6ff", deg: visibleDeg, kind: "normal" },
+        { label: "Vacaciones en Diseny", color: "#7c5cff", deg: visibleDeg, kind: "normal" },
+        { label: "Conoce a Messi", color: "#ff3b6b", deg: visibleDeg, kind: "normal" },
+        { label: "Auto 0km", color: "#40ff9a", deg: visibleDeg, kind: "normal" },
+        { label: "?", color: "#ffd24d", deg: GOLD_DEG, kind: "gold" },
+      ];
+
+      // Estado de rotación
+      let currentAngle = 0; // rad
+      let spinning = false;
+
+      // Helpers
+      const TAU = Math.PI * 2;
+      const deg2rad = d => d * Math.PI / 180;
+      const normalize = (a) => {
+        a = a % TAU;
+        return a < 0 ? a + TAU : a;
+      };
+
+      function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+
+      function resizeForHiDPI() {
+        const cssSize = Math.min(520, Math.floor(Math.min(window.innerWidth * 0.80, 520)));
+        canvas.style.width = cssSize + "px";
+        canvas.style.height = cssSize + "px";
+
+        const dpr = Math.max(1, Math.min(2.5, window.devicePixelRatio || 1));
+        const px = Math.floor(cssSize * dpr);
+
+        canvas.width = px;
+        canvas.height = px;
+        drawWheel(currentAngle);
+      }
+
+      function drawWheel(angleRad) {
+        const w = canvas.width, h = canvas.height;
+        const cx = w / 2, cy = h / 2;
+        const radius = Math.min(w, h) * 0.44;
+
+        ctx.clearRect(0, 0, w, h);
+
+        // Sombra de base
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy + radius*0.03, radius*1.03, 0, TAU);
+        ctx.fillStyle = "rgba(0,0,0,0.35)";
+        ctx.filter = "blur(" + (radius*0.06) + "px)";
+        ctx.fill();
+        ctx.restore();
+
+        // Aro exterior
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius*1.02, 0, TAU);
+        ctx.strokeStyle = "rgba(255,255,255,0.18)";
+        ctx.lineWidth = radius*0.06;
+        ctx.stroke();
+        ctx.restore();
+
+        // Dibujar segmentos (rotamos la rueda completa)
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(angleRad);
+
+        let start = 0; // rad (0 en el eje x)
+        for (const seg of segments) {
+          const sweep = deg2rad(seg.deg);
+
+          // Segmento
+          ctx.beginPath();
+          ctx.moveTo(0,0);
+          ctx.arc(0,0, radius, start, start + sweep);
+          ctx.closePath();
+
+          if (seg.kind === "gold") {
+            // Brillo dorado
+            const grad = ctx.createRadialGradient(0,0, radius*0.1, 0,0, radius);
+            grad.addColorStop(0, "rgba(255,255,255,0.95)");
+            grad.addColorStop(0.25, "rgba(255,210,77,0.95)");
+            grad.addColorStop(1, "rgba(255,160,40,0.95)");
+            ctx.fillStyle = grad;
+            ctx.shadowColor = "rgba(255, 210, 77, 0.55)";
+            ctx.shadowBlur = radius*0.25;
+          } else {
+            ctx.fillStyle = seg.color;
+            ctx.shadowColor = "rgba(0,0,0,0.0)";
+            ctx.shadowBlur = 0;
+          }
+          ctx.fill();
+
+          // Separador
+          ctx.strokeStyle = "rgba(0,0,0,0.28)";
+          ctx.lineWidth = Math.max(2, radius*0.015);
+          ctx.stroke();
+
+          // Texto
+          const mid = start + sweep/2;
+          ctx.save();
+          ctx.rotate(mid);
+          ctx.translate(radius*0.64, 0);
+          ctx.rotate(Math.PI/2);
+
+          const isGold = seg.kind === "gold";
+          ctx.fillStyle = isGold ? "#1b1300" : "#07101f";
+          ctx.font = `${Math.floor(radius*(isGold ? 0.10 : 0.085))}px system-ui, Segoe UI, Arial`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+
+          if (isGold) {
+            // "?" pequeño y sospechoso
+            ctx.globalAlpha = 0.9;
+            ctx.fillText(seg.label, 0, 0);
+          } else {
+            wrapText(seg.label, 0, 0, radius*0.70, Math.floor(radius*0.085));
+          }
+
+          ctx.restore();
+
+          start += sweep;
+        }
+
+        // Centro
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(0, 0, radius*0.18, 0, TAU);
+        ctx.fillStyle = "rgba(255,255,255,0.92)";
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(0, 0, radius*0.18, 0, TAU);
+        ctx.strokeStyle = "rgba(0,0,0,0.18)";
+        ctx.lineWidth = radius*0.02;
+        ctx.stroke();
+
+        ctx.fillStyle = "#0b0f1a";
+        ctx.font = `${Math.floor(radius*0.085)}px system-ui, Segoe UI, Arial`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("GIRAR", 0, 0);
+        ctx.restore();
+
+        ctx.restore(); // fin rueda
+
+        // Brillo general sutil
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy - radius*0.25, radius*0.95, 0, TAU);
+        ctx.strokeStyle = "rgba(255,255,255,0.06)";
+        ctx.lineWidth = radius*0.08;
+        ctx.filter = "blur(" + (radius*0.06) + "px)";
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function wrapText(text, x, y, maxWidth, lineHeight) {
+        const words = text.split(" ");
+        let line = "";
+        const lines = [];
+        for (let i=0; i<words.length; i++){
+          const test = line ? (line + " " + words[i]) : words[i];
+          if (ctx.measureText(test).width > maxWidth && line) {
+            lines.push(line);
+            line = words[i];
+          } else {
+            line = test;
+          }
+        }
+        lines.push(line);
+
+        // Centrar verticalmente el bloque de líneas
+        const totalH = (lines.length - 1) * lineHeight;
+        for (let i=0; i<lines.length; i++){
+          ctx.fillText(lines[i], x, y - totalH/2 + i*lineHeight);
+        }
+      }
+
+      function getGoldCenterAngleRad() {
+        // Calcula el ángulo (rad) del centro del segmento dorado en orientación base (sin currentAngle)
+        let accDeg = 0;
+        for (const seg of segments) {
+          const sweep = deg2rad(seg.deg);
+          if (seg.kind === "gold") {
+            const start = deg2rad(accDeg);
+            return start + sweep/2;
+          }
+          accDeg += seg.deg;
+        }
+        return 0;
+      }
+
+      function spinAlwaysToGold() {
+        if (spinning) return;
+        spinning = true;
+
+        resultEl.classList.remove("show");
+        spinBtn.disabled = true;
+
+        const startAngle = currentAngle;
+        const goldCenter = getGoldCenterAngleRad();
+
+        // El puntero está arriba (norte). En canvas, norte es -PI/2.
+        const desired = normalize((-Math.PI/2) - goldCenter);
+
+        const startNorm = normalize(startAngle);
+        const delta = normalize(desired - startNorm);
+
+        const extraTurns = 8 + Math.floor(Math.random() * 4); // 8 a 11 vueltas para show
+        const endAngle = startAngle + extraTurns * TAU + delta;
+
+        const duration = 4200 + Math.random() * 900; // ms
+        const t0 = performance.now();
+
+        // Pequeña vibración de “casi cae en otro”… pero no.
+        const wobble = 0.06;
+
+        function tick(now){
+          const t = Math.min(1, (now - t0) / duration);
+          const e = easeOutCubic(t);
+
+          // Interpolación + mini wobble dramático al final
+          const base = startAngle + (endAngle - startAngle) * e;
+          const drama = (t > 0.75) ? Math.sin((t - 0.75) * 18) * wobble * (1 - t) : 0;
+
+          currentAngle = base + drama;
+          drawWheel(currentAngle);
+
+          if (t < 1) {
+            requestAnimationFrame(tick);
+          } else {
+            // Clavamos el ángulo exacto para que caiga SIEMPRE en dorado
+            currentAngle = endAngle;
+            drawWheel(currentAngle);
+
+            // Resultado troll
+            resultEl.classList.add("show");
+
+            spinning = false;
+            spinBtn.disabled = false;
+          }
+        }
+        requestAnimationFrame(tick);
+      }
+
+      spinBtn.addEventListener('click', spinAlwaysToGold);
+
+      window.addEventListener('resize', resizeForHiDPI);
+      resizeForHiDPI();
+      drawWheel(currentAngle);
+    })();
+  </script>
+</body>
+</html>
